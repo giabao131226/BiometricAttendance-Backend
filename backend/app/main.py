@@ -1,5 +1,7 @@
 from fastapi import FastAPI
-from app.api import faculty, major, subject, profile
+from app.routers.university import faculty, major
+from app.routers import profile
+
 app = FastAPI(title="Hệ thống điểm danh sinh trắc học")
 
 
@@ -22,5 +24,4 @@ app.add_middleware(
 #nơi trỏ các router api cho fe
 app.include_router(faculty.router)
 app.include_router(major.router)
-app.include_router(subject.router)
 app.include_router(profile.router)

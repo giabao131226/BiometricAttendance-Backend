@@ -3,6 +3,7 @@ from pydantic import BaseModel
 
 
 class ProfileOut(BaseModel):
+    # Dùng chung cho sinh viên và giảng viên
     role: str
     user_id: str
     name: str
@@ -12,11 +13,10 @@ class ProfileOut(BaseModel):
     gender: str | None = None
     status: str | None = None
 
-    # Dùng chung cho sinh viên và giảng viên
+    # Chỉ sinh viên
     faculty_id: str | None = None
     faculty_name: str | None = None
 
-    # Chỉ sinh viên
     class_id: str | None = None
     class_name: str | None = None
     cohort_name: str | None = None

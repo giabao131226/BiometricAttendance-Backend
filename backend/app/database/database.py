@@ -11,6 +11,13 @@ SessionLocal = sessionmaker(
     bind=engine,
     autoflush=False)
 
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
 
 #lớp cha giúp sau này tạo các model kế thừa Base
 #(dùng Python để mô tả cấu trúc các bảng và thao tác với dữ liệu trong Database)

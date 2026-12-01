@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column
-from app.core.database import Base
+from app.database.database import Base
 from sqlalchemy import String, ForeignKey, Numeric
 from decimal import Decimal
 

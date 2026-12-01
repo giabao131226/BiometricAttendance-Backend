@@ -4,17 +4,9 @@ from fastapi import Depends, HTTPException, Request
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.core.database import SessionLocal
+from app.database.database import SessionLocal
 from app.core.security import decode_access_token
-
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
+from app.database.database import get_db
 
 def get_current_account(request: Request, db: Session = Depends(get_db)):
     token = request.cookies.get("access_token")
