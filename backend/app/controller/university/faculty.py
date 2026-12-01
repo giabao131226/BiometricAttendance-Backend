@@ -6,7 +6,7 @@ from sqlalchemy import and_,or_,collate
 from datetime import datetime
 import math
 
-def get_all_faculties(request: Request,db:Session):
+def get_all(request: Request,db:Session):
     try:
         page = int(request.query_params.get("page") or 1)
         status = request.query_params.get("status")

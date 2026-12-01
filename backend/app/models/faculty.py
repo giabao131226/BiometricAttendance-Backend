@@ -12,7 +12,7 @@ class Faculty(Base):
         ),
     )
 
-    faculty_id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True, index=True)
     faculty_code = Column(String(20), unique=True, nullable=False)
     faculty_name = Column(String(150), nullable=False)
     description = Column(Text, nullable=True)
