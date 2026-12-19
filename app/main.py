@@ -1,15 +1,21 @@
+
 from fastapi import FastAPI
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
 from app.database.database import engine, Base, get_db
 from app.routers.university.index_route import router as UniversityRouter
+
 from app.models.faculty import Faculty
 from app.models.major import Major
 from app.models.department import Department
 from app.models.subject import Subject
+from app.models.account import Account
+from app.models.lecture import Lecture
+
 from fastapi.middleware.cors import CORSMiddleware
-app = FastAPI();
+
+app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
@@ -21,4 +27,4 @@ app.add_middleware(
 
 Base.metadata.create_all(bind=engine)
 
-app.include_router(UniversityRouter,prefix="/api/v1")
+app.include_router(UniversityRouter, prefix="/api/v1")

@@ -1,21 +1,20 @@
-from fastapi import HTTPException,Request
-from app.database.database import engine, Base, get_db
+
+from fastapi import HTTPException, Request
 from sqlalchemy.orm import Session
-from app.models.subject import Subject
-from sqlalchemy import and_,or_,collate
+from sqlalchemy import and_, or_, collate
 from datetime import datetime
 import math
 
-from app.models.subject import Subject 
-from app.models.faculty import Faculty
+from app.models.subject import Subject
 from app.models.department import Department
+
 
 def get_all_subjects(request: Request, db: Session):
     try:
         page = int(request.query_params.get("page") or 1)
         status = request.query_params.get("status")
-        keyword = request.query_params.get("keyword", "").strip()
-        department_id = request.query_params.get("department_id").strip()
+        keyword = (request.query_params.get("keyword") or "").strip()
+        department_id = (request.query_params.get("department_id") or "").strip()
 
         if page < 1:
             page = 1
@@ -24,7 +23,10 @@ def get_all_subjects(request: Request, db: Session):
             "limitItem": 10,
         }
 
-        query = db.query(Department.department_name,Subject).join(
+        query = db.query(
+            Department.department_name,
+            Subject
+        ).join(
             Department,
             Department.id == Subject.department_id
         ).filter(
@@ -32,11 +34,13 @@ def get_all_subjects(request: Request, db: Session):
         )
 
         cntRows = query.count()
+
         cntActive = query.filter(
-            Subject.status == "active",
+            Subject.status == "active"
         ).count()
+
         cntInActive = query.filter(
-            Subject.status == "inactive",
+            Subject.status == "inactive"
         ).count()
 
         if status is not None and status != "all" and status != "":
@@ -44,12 +48,12 @@ def get_all_subjects(request: Request, db: Session):
                 Subject.status == status
             )
 
-        if department_id is not None and department_id != "" and department_id != "all":
+        if department_id != "" and department_id != "all":
             query = query.filter(
-                Subject.department_id == department_id
+                Subject.department_id == int(department_id)
             )
 
-        if keyword is not None:
+        if keyword != "":
             search = f"%{keyword}%"
 
             query = query.filter(
@@ -59,7 +63,8 @@ def get_all_subjects(request: Request, db: Session):
                 )
             )
 
-        totalPage = math.ceil(cntRows / pagination["limitItem"])
+        totalRows = query.count()
+        totalPage = math.ceil(totalRows / pagination["limitItem"])
 
         subjects = query.order_by(
             Subject.id.asc()
@@ -68,8 +73,10 @@ def get_all_subjects(request: Request, db: Session):
         ).limit(
             pagination["limitItem"]
         ).all()
+
         data = []
-        for department_name,subject_data in subjects:
+
+        for department_name, subject_data in subjects:
             data.append({
                 "id": subject_data.id,
                 "subject_name": subject_data.subject_name,
@@ -87,7 +94,7 @@ def get_all_subjects(request: Request, db: Session):
                 "department_name": department_name
             })
 
-        return page, totalPage, data,{
+        return page, totalPage, data, {
             "total": cntRows,
             "cntActive": cntActive,
             "cntInActive": cntInActive
@@ -190,37 +197,37 @@ async def create_subject(request: Request, db: Session):
         )
 
 
-def delete_subject(subject_id: int,db: Session):
+def delete_subject(subject_id: int, db: Session):
     try:
-        id = subject_id;
-
         detailSubject = db.query(Subject).filter(
-            Subject.id == id,
+            Subject.id == subject_id,
             Subject.deleted == False
         ).first()
 
-        if(detailSubject is None):
+        if detailSubject is None:
             raise HTTPException(
                 status_code=404,
-                detail= "Không tìm thấy Môn Học có mã là: "+ str(id)
+                detail="Không tìm thấy Môn Học có mã là: " + str(subject_id)
             )
 
-        detailSubject.deleted = True;
-        detailSubject.deleted_at = datetime.now();
+        detailSubject.deleted = True
+        detailSubject.deleted_at = datetime.now()
 
-        db.commit();
-        db.refresh(detailSubject);
+        db.commit()
+        db.refresh(detailSubject)
 
         return {
             "success": True,
             "title": "Xoá Môn Học thành công",
             "message": "Môn Học đã được chuyển vào danh sách đã xóa. Bạn có thể khôi phục ngành này bất cứ lúc nào nếu cần."
         }
+
     except HTTPException:
-            raise
-    
+        raise
+
     except Exception as e:
         db.rollback()
+        print(repr(e))
         raise HTTPException(
             status_code=500,
             detail={
@@ -229,27 +236,31 @@ def delete_subject(subject_id: int,db: Session):
             }
         )
 
-def detail_subject(subject_id:int,db:Session):
+
+def detail_subject(subject_id: int, db: Session):
     try:
         detailSubject = db.query(Subject).filter(
             Subject.id == subject_id,
             Subject.deleted == False
         ).first()
 
-        if(detailSubject is None):
+        if detailSubject is None:
             raise HTTPException(
                 status_code=404,
-                detail= "Không tìm thấy Môn Học có mã là: "+ str(subject_id)
+                detail="Không tìm thấy Môn Học có mã là: " + str(subject_id)
             )
 
         return {
             "success": True,
             "detail": detailSubject
         }
+
     except HTTPException:
         raise
-    except:
+
+    except Exception as e:
         db.rollback()
+        print(repr(e))
         raise HTTPException(
             status_code=500,
             detail={
